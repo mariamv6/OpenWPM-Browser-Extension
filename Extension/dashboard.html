@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TFM Privacy Engine - Advanced Forensics Dashboard</title>
+    <style>
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background-color: #DCE1E4; /* Fondo azul-gris de la interfaz */
+        color: #1F2528;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+    
+    /* CABECERA INTEGRADA Y COHERENTE */
+    header {
+        background-color: #F0F4F5;
+        border-bottom: 1px solid #dee2e6;
+        padding: 22px 0;
+    }
+    .header-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .title-group h1 {
+        font-size: 20px;
+        margin: 0;
+        color: #1F2528;
+        font-weight: 700;
+        letter-spacing: -0.4px;
+    }
+    .title-group p {
+        font-size: 11px;
+        margin: 3px 0 0 0;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .domain-host-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+        font-size: 13px;
+        color: #495057;
+    }
+    .domain-host-label {
+        font-weight: 700;
+        color: #868e96;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+    }
+    .domain-text {
+        font-weight: 600;
+        color: #1F2528;
+        font-family: monospace;
+    }
+
+    main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+    .hidden { display: none !important; }
+    
+    /* LOADING OVERLAY */
+    #loading-overlay {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 100px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+    .spinner {
+        width: 45px;
+        height: 45px;
+        border: 4px solid #1F2528;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-family: monospace; color: #495057; font-size: 13px; }
+
+    /* CONTENEDOR PRINCIPAL BENTO: 70% IZQUIERDA / 30% DERECHA */
+    .layout-main-bento {
+        display: grid;
+        grid-template-columns: 7fr 3fr;
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    /* CONTENEDOR DE BLOQUES DE LA IZQUIERDA */
+    .panel-cards-left {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* FILA 1: CUADRADO (0.8fr) - RECTÁNGULO (1.2fr) */
+    .bento-row-top {
+        display: grid;
+        grid-template-columns: 0.8fr 1.2fr;
+        gap: 20px;
+    }
+
+    /* FILA 2: RECTÁNGULO (1.2fr) - CUADRADO (0.8fr) [ASIMETRÍA CRUZADA] */
+    .bento-row-bottom {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 20px;
+    }
+
+    /* BARRA LATERAL DERECHA DE TRACKERS */
+    .panel-trackers-right {
+        justify-content: flex-start !important;
+        height: auto;
+    }
+
+    /* SCROLL VERTICAL PARA LOS TRACKERS AJUSTADO AL ALTO TOTAL */
+    .list-box-scroll-full {
+        margin: 10px 0 0 0;
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+        max-height: 295px; 
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+    .list-box-scroll-full li {
+        font-size: 11px;
+        font-family: monospace;
+        padding: 8px 12px;
+        border-radius: 8px;
+        word-break: break-all;
+    }
+
+    /* FILA DE HEURÍSTICAS EN PROPORCIÓN 30% / 70% */
+    .grid-heuristics-proportion {
+        display: grid;
+        grid-template-columns: 3.5fr 6.5fr;
+        gap: 20px;
+    }
+
+    /* TARJETAS ESTILO POPUP */
+    .card {
+        background: #F0F4F5;
+        border: 1px solid #dee2e6;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 140px;
+    }
+    
+    /* CARD SCORE GLOBAL */
+    .hero-score-card {
+        transition: background-color 0.5s ease;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+    .hero-score-value {
+        font-size: 54px;
+        font-weight: 800;
+        color: #1F2528;
+        margin: 5px 0;
+        line-height: 1;
+    }
+
+    .card-label {
+        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 700;
+        color: #b0b8c0;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+    }
+    .card-value {
+        font-size: 34px;
+        font-weight: 800;
+        color: #1F2528;
+        margin: 5px 0;
+    }
+    .card-desc {
+        font-size: 12px;
+        color: #6c757d;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* GRIDS PARA SECCIÓN HEURÍSTICAS */
+    .heuristics-column-stack {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        margin-top: 15px;
+        gap: 10px;
+        justify-content: end;
+
+    }
+    .heuristics-two-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        row-gap: 10px;
+        column-gap: 30px;
+        margin-top: 15px;
+        justify-content: end;
+        height: 100%;
+    }
+    .heuristic-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: #f8f9fa;
+        border: 1px solid #f1f3f5;
+        padding: 11px 14px;
+        border-radius: 10px;
+    }
+    .heuristic-label { font-size: 12px; font-weight: 600; color: #495057; }
+
+    .tracker-item { color: #1F2528; background-color: #ffffff; border: 1px solid #dee2e6; }
+    .empty-list { font-style: italic; color: #868e96; list-style: none; padding: 5px 0;}
+
+    /* INVENTARIO DE COOKIES */
+    .table-wrapper {
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+
+        margin-top: 15px;
+        background: white;
+
+        max-height: 400px;       /* Altura máxima razonable (ajústala a tu gusto, ej: 300px, 450px) */
+        overflow-y: auto;        /* Activa el scroll vertical solo si la tabla supera la altura máxima */
+        overflow-x: hidden;
+    }
+    table { width: 100%; border-collapse: separate; text-align: left; border-spacing: 0; }
+    th {
+        background-color: #f8f9fa;
+        font-family: monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: #868e96;
+        padding: 12px 16px;
+        text-transform: uppercase;
+        border-bottom: 1px solid #dee2e6;
+
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+    td { padding: 12px 16px; font-size: 12px; border-bottom: 1px solid #f1f3f5; }
+    .mono-cell { font-family: monospace; font-size: 11px; }
+
+    /* BADGES SEMÁFORO CONTORNO */
+    .badge-ui {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: bold;
+        color: white;
+        text-transform: uppercase;
+        display: inline-block;
+        text-align: center;
+        min-width: 80px;
+        transition: background-color 0.3s;
+        border: 2px solid #4a5f75; /* Borde de 2px sólido con tu rojo personalizado */
+        box-sizing: border-box;
+        background-color: #ffffff
+    }
+    .bg-success-custom { background-color: #ffffff; border-color: #B3E89B; color: #1F2528; }
+    .bg-danger-custom { background-color: #ffffff; border-color: #FF7070; color: #1F2528; }
+    
+    .cookie-badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+    .badge-1p { background-color: #e2ece9; color: #0f5132; }
+    .badge-3p { background-color: #f8d7da; color: #842029; }
+    .badge-session { background-color: #e8f4fd; color: #0c4128; border: 1px solid #bbeeeb; }
+    .badge-persistent { background-color: #fff3cd; color: #664d03; }
+
+    /* RESPONSIVE */
+    @media (max-width: 992px) { 
+        .layout-main-bento { grid-template-columns: 1fr; }
+        .bento-row-top, .bento-row-bottom { grid-template-columns: 1fr; }
+        .list-box-scroll-full { max-height: 150px; }
+        .grid-heuristics-proportion { grid-template-columns: 1fr; }
+    }
+
+    .num {
+        font-size: 30px; 
+        line-height: 1;
+        color: #1F2528 !important;
+    }
+
+    .card-title {
+        font-size: 16px;
+        font-weight: bold;
+        color: #1F2528;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .data-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        font-size: 12px;
+    }
+    .data-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .column-label {
+        font-weight: 500;
+        display: flex; 
+        flex-direction: row; 
+        justify-content: space-between; 
+        gap: 16px;
+        color: #4a5f75;
+        font-size: 12px;
+    }
+
+    .hero-card {
+        background-color: #F1F3F4;
+        border: 1px solid #dee2e6;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        display: flex;
+        justify-content: space-between;
+        align-items: end; /* Alineación centrada para un look más simétrico */
+        transition: background-color 0.3s ease;
+    }
+
+    .hero-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        max-width: 65%;
+        height: 100%;
+    }
+
+    .hero-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1F2528 !important;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hero-subtitle {
+        font-size: 10px;
+        color: #4a5f75; /* Blanco sutil adaptable */
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 4px;
+        font-weight: bold;
+    }
+
+    .hero-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+
+
+    </style>
+</head>
+<body>
+
+    
+
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <p class="loading-text">Mining OpenWPM relational telemetry...</p>
+    </div>
+
+    <main id="main-content" class="hidden">
+        
+        <section class="layout-main-bento">
+            
+            <div class="panel-cards-left">
+                
+                <div class="bento-row-top">
+                    
+
+                    <div class="hero-card" id="hero-card">
+                        <div class="hero-left" >
+                            <div class="hero-subtitle">OpenWPM Privacy Audit</div>
+                            <h2 id="audited-domain" class="hero-title"> Loading...</h2>
+                        </div>
+                        <div class="hero-right">
+                            <span id="score-num" class="num">--</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div>
+                            <span class="card-title">Network Infrastructure Density</span>
+                            
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;">
+                                <div>
+                                    <span class="column-label">Total HTTP Requests</span>
+                                    <span class="num" id="stat-requests" style="margin:0;">0</span>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span class="column-label">Third-Party Ratio</span>
+                                    <span class="num" id="stat-ratio" style="margin:0; color: #FF7070;">0%</span>
+                                </div>
+                            </div>
+                            <div style="width: 100%; height: 8px; background-color: #4a5f75; border-radius: 8px; overflow: hidden; padding: 2px;">
+                                <div id="traffic-bar-fill" style="width: 0%; height: 100%; background-color: #6c757d; border-radius: 8px; transition: width 0.4s ease, background-color 0.4s ease;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bento-row-bottom">
+                    
+
+                    <div class="card">
+                        <div class="data-row" style="margin-bottom: 12px">
+                            <div class="card-title">Cookies Structure</div>
+                            <span class="num" id="stat-cookies">0</span>
+                        </div>
+
+                        <div class="data-row" style="align-items: end;">
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div class="column-label"><div><span style="display:inline-block; width:8px; height:8px; background:#8dcd6f; border-radius:50%; margin-right:4px;"></span>First-Party Session: </div><span id="cnt-1ps">0</span></div>
+                                <div class="column-label"><div><span style="display:inline-block; width:8px; height:8px; background:#f9e46b; border-radius:50%; margin-right:4px;"></span>First-Party Persistent: </div><span id="cnt-1pp">0</span></div>
+                                <div class="column-label"><div><span style="display:inline-block; width:8px; height:8px; background:#fba94c; border-radius:50%; margin-right:4px;"></span>Third-Party Session: </div><span id="cnt-3ps">0</span></div>
+                                <div class="column-label"><div><span style="display:inline-block; width:8px; height:8px; background:#FF7070; border-radius:50%; margin-right:4px;"></span>Third-Party Persistent: </div><span id="cnt-3pp">0</span></div>
+                            </div>
+
+                            <div style="width: 100px; height: 100px; display: flex; align-items: end; justify-content: end;">
+                                <svg width="90" height="90" viewBox="0 0 42 42" style="transform: rotate(-90deg); border-radius: 50%; display: block;">
+                                    <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#4a5f75" stroke-width="10"></circle>
+                                    <circle id="ring-1ps" cx="21" cy="21" r="15.915" fill="transparent" stroke="#8dcd6f" stroke-width="8" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                                    <circle id="ring-1pp" cx="21" cy="21" r="15.915" fill="transparent" stroke="#f9e46b" stroke-width="8" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                                    <circle id="ring-3ps" cx="21" cy="21" r="15.915" fill="transparent" stroke="#fba94c" stroke-width="8" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                                    <circle id="ring-3pp" cx="21" cy="21" r="15.915" fill="transparent" stroke="#FF7070" stroke-width="8" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                                </svg>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card">
+                        <div class="data-row">
+                            <div class="card-title">Cookie Security</div>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <div class="column-label">Immortal TTL Vectors <span id="stat-immortal">0</span></div>
+                            <div class="column-label">Unprotected Scripts (HttpOnly Missing) <span id="cnt-httponly-missing">0</span></div>
+                            <div class="column-label">Insecure Transport (Secure Missing) <span id="cnt-secure-missing">0</span></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card panel-trackers-right">
+                <div>
+                    <span class="card-title">Commercial Trackers</span>
+                </div>
+                <ul id="list-trackers" class="list-box-scroll-full"></ul>
+            </div>
+
+        </section>
+
+        <section class="grid-heuristics-proportion">
+            
+            <div class="card" style="justify-content: flex-start;">
+                <div>
+                    <div class="card-title">Advanced Fingerprinting</div>
+                </div>
+                <div class="heuristics-column-stack">
+                    <div class="column-label"><span>Canvas Fingerprinting</span><span id="leak-canvas" class="badge-ui"></span></div>
+                    <div class="column-label"><span>WebGL Fingerprinting</span><span id="leak-webgl" class="badge-ui"></span></div>
+                    <div class="column-label"><span>Audio Fingerprinting</span><span id="leak-audio" class="badge-ui"></span></div>
+                    <div class="column-label"><span>Font Enumeration</span><span id="leak-fonts" class="badge-ui"></span></div>
+                    
+                </div>
+            </div>
+
+            <div class="card" style="justify-content: flex-start; gap: 5px;">
+                <div>
+                    <div class="card-title">Storage & Environment</div>
+                    
+                </div>
+                
+                <div class="heuristics-two-columns">
+                    <div class="column-label"><span>Screen Resolution</span><span id="leak-screen" class="badge-ui"></span></div>
+                    <div class="column-label"><span>HTTP IP Lookup API</span><span id="leak-iplookup" class="badge-ui"></span></div>
+
+                    <div class="column-label"><span>Color Depth</span><span id="leak-color" class="badge-ui"></span></div>
+                    <div class="column-label"><span>LocalStorage Access</span><span id="leak-storage" class="badge-ui"></span></div>
+
+                    <div class="column-label"><span>Battery Status API</span><span id="leak-battery" class="badge-ui"></span></div>
+                    <div class="column-label"><span>WebRTC Local IP</span><span id="leak-webrtc" class="badge-ui"></span></div>
+
+                    <div class="column-label"><span>Geolocation API</span><span id="leak-geo" class="badge-ui"></span></div>
+                    <div class="column-label"><span>User Agent Header</span><span id="leak-ua" class="badge-ui"></span></div>
+                    
+                    <div class="column-label"><span>Hardware Peripherals</span><span id="leak-hardware" class="badge-ui"></span></div>
+                    <div class="column-label"><span>HTTP Accept Header</span><span id="leak-accept" class="badge-ui"></span></div>
+                    
+                </div>
+                
+            </div>
+
+        </section>
+
+        <section class="card" style="justify-content: flex-start;">
+            <div>
+                <div class="card-title">Stateful Cookie Tracking Inventory</div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Origin Domain</th>
+                            <th>Cookie Name</th>
+                            <th>Context Scope</th>
+                            <th>Lifespan Type</th>
+                            <th>Security Policies</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cookies-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="error-container" class="hidden" style="max-width: 600px; margin: 100px auto; text-align: center; background: #fff; padding: 40px; border-radius: 12px; border: 1px solid #dee2e6;">
+        <h2 style="color: #FF7070; margin-top: 0;">Audit Pipeline Error</h2>
+        <p id="error-message" style="font-family: monospace; color: #495057;"></p>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

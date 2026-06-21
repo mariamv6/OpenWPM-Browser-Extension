@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        width: 330px;
+        margin: 0;
+        padding: 15px;
+        background-color: #DCE1E4; /* Azul-gris oscuro principal de fondo */
+        color: #1F2528;
+    }
+
+    /* =========================================================================
+        TARJETA PRINCIPAL HORIZONTAL BENTO (ESTILO ACTIVITY GOAL)
+        ========================================================================= */
+    .hero-card {
+        background-color: #F1F3F4;
+        border-radius: 16px; 
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        display: flex;
+        justify-content: space-between;
+        align-items: end; /* Alineación centrada para un look más simétrico */
+        transition: background-color 0.3s ease;
+    }
+
+    .hero-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        max-width: 65%;
+        gap: 20px;
+    }
+
+    .hero-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1F2528 !important;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hero-subtitle {
+        font-size: 10px;
+        color: #4a5f75; /* Blanco sutil adaptable */
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 4px;
+        font-weight: bold;
+    }
+
+    .hero-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    /* El número grande en horizontal sin añadidos debajo */
+    .num {
+        font-size: 30px; 
+        line-height: 1;
+        color: #1F2528 !important;
+    }
+
+    /* =========================================================================
+        TARJETAS SECUNDARIAS DE DATOS (RECUADROS GRIS-AZUL CLARO)
+        ========================================================================= */
+    .status-card {
+        background: #F0F4F5;
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+
+    .card-title {
+        font-size: 11px;
+        font-weight: bold;
+        color: #1F2528;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .data-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        font-size: 12px;
+    }
+    .data-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .column-label {
+        font-weight: 500;
+        display: flex; 
+        flex-direction: row; 
+        justify-content: space-between; 
+        gap: 16px;
+        color: #4a5f75;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: bold;
+        color: white;
+        text-transform: uppercase;
+        display: inline-block;
+        text-align: center;
+        min-width: 80px;
+        transition: background-color 0.3s;
+        border: 2px solid #4a5f75; /* Borde de 2px sólido con tu rojo personalizado */
+        box-sizing: border-box;
+        background-color: #ffffff
+    }
+
+    .bg-green { background-color: #26dc4a !important; color: #1F2528 !important; }
+    .bg-yellow { background-color: #fede51 !important; color: #1F2528 !important; }
+    .bg-orange { background-color: #FFB370 !important; color: #1F2528 !important; }
+    .bg-red { background-color: #FF7070 !important; color: #1F2528 !important; }
+    .bg-secondary { background-color: #4a5f75 !important; color: #ffffff !important; }
+    .bg-white { background-color: #ffffff !important; color: #1F2528 !important; }
+
+    .highlight-red { border-color: #FF7070 !important; color: #1F2528 !important;}
+    .highlight-green { border-color: #8dcd6f !important; color: #1F2528 !important;}
+
+    /* BOTÓN Y MENSAJES */
+    #btn-dashboard {
+        width: 100%;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color: #4a5f75;
+        color: #ffffff;
+        transition: background 0.2s, transform 0.1s;
+        margin-top: 5px;
+    }
+    #btn-dashboard:hover { background-color: #1F2528; }
+    #btn-dashboard:active { transform: scale(0.98); }
+
+    #msg-status {
+        font-size: 11px;
+        text-align: center;
+        margin-top: 10px;
+        font-weight: 500;
+        display: none;
+        background: rgba(220, 53, 69, 0.15);
+        padding: 6px;
+        border-radius: 4px;
+    }
+    </style>
+</head>
+<body>
+
+    <div id="results-view">
+
+        <div class="hero-card">
+            <div class="hero-left">
+                <div class="hero-subtitle">OpenWPM Privacy Audit</div>
+                <h2 id="domain-txt" class="hero-title">Loading...</h2>
+            </div>
+            <div class="hero-right">
+                <span id="score-num" class="num">--</span>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <div class="data-row" style="margin-bottom: 8px;">
+                <div class="card-title">Third-Party Traffic</div>
+                <span id="badge-traffic" style="font-weight: bold; font-size: 12px; color: #1F2528;">-%</span>
+            </div>
+            
+            <div style="width: 100%; height: 8px; background-color: #4a5f75; border-radius: 8px; overflow: hidden; padding: 2px;">
+                <div id="traffic-bar-fill" style="width: 0%; height: 100%; background-color: #6c757d; border-radius: 8px; transition: width 0.4s ease, background-color 0.4s ease;"></div>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <div class="data-row" style="margin-bottom: 12px">
+                <div class="card-title">Cookies Structure</div>
+                <span class="num" id="stat-cookies">0</span>
+            </div>
+
+            <div class="data-row" style="align-items: end;">
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <div class="column-label"><div><span style="display:inline-block; width:8px; height:8px; background:#8dcd6f; border-radius:50%; margin-right:4px;"></span>First-Party Session: </div><span id="cnt-1ps">0</span></div>
+                    <div class="column-label"><div><span style="display:inline-block; width:8px; height:8px; background:#f9e46b; border-radius:50%; margin-right:4px;"></span>First-Party Persistent: </div><span id="cnt-1pp">0</span></div>
+                    <div class="column-label"><div><span style="display:inline-block; width:8px; height:8px; background:#fba94c; border-radius:50%; margin-right:4px;"></span>Third-Party Session: </div><span id="cnt-3ps">0</span></div>
+                    <div class="column-label"><div><span style="display:inline-block; width:8px; height:8px; background:#FF7070; border-radius:50%; margin-right:4px;"></span>Third-Party Persistent: </div><span id="cnt-3pp">0</span></div>
+                </div>
+
+                <div style="width: 100px; height: 100px; display: flex; align-items: end; justify-content: end;">
+                    <svg width="90" height="90" viewBox="0 0 42 42" style="transform: rotate(-90deg); border-radius: 50%; display: block;">
+                        <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#4a5f75" stroke-width="10"></circle>
+                        <circle id="ring-1ps" cx="21" cy="21" r="15.915" fill="transparent" stroke="#8dcd6f" stroke-width="8" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                        <circle id="ring-1pp" cx="21" cy="21" r="15.915" fill="transparent" stroke="#f9e46b" stroke-width="8" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                        <circle id="ring-3ps" cx="21" cy="21" r="15.915" fill="transparent" stroke="#fba94c" stroke-width="8" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                        <circle id="ring-3pp" cx="21" cy="21" r="15.915" fill="transparent" stroke="#FF7070" stroke-width="8" stroke-dasharray="0 100" stroke-dashoffset="0"></circle>
+                    </svg>
+                </div>
+            </div>
+
+        </div>
+
+
+
+        <div class="status-card">
+            <div class="data-row">
+                <div class="card-title">Advanced Fingerprinting</div>
+                <span id="label-fingerprint" class="badge bg-secondary">-</span>
+            </div>
+            <div class="data-row">
+                <div class="card-title">Storage & Environment</div>
+                <span id="label-storage-env" class="badge bg-secondary">-</span>
+            </div>
+        </div>
+
+        <button id="btn-dashboard">View Full Forensic Report ➔</button>
+        <div id="msg-status"></div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
