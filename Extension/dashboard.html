@@ -6,14 +6,13 @@
     <style>
     body {
         font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        background-color: #DCE1E4; /* Fondo azul-gris de la interfaz */
+        background-color: #DCE1E4;
         color: #1F2528;
         margin: 0;
         padding: 0;
         min-height: 100vh;
     }
     
-    /* CABECERA INTEGRADA Y COHERENTE */
     header {
         background-color: #F0F4F5;
         border-bottom: 1px solid #dee2e6;
@@ -72,7 +71,6 @@
     }
     .hidden { display: none !important; }
     
-    /* LOADING OVERLAY */
     #loading-overlay {
         max-width: 1200px;
         margin: 0 auto;
@@ -102,34 +100,29 @@
         align-items: stretch;
     }
 
-    /* CONTENEDOR DE BLOQUES DE LA IZQUIERDA */
     .panel-cards-left {
         display: flex;
         flex-direction: column;
         gap: 20px;
     }
 
-    /* FILA 1: CUADRADO (0.8fr) - RECTÁNGULO (1.2fr) */
     .bento-row-top {
         display: grid;
         grid-template-columns: 0.8fr 1.2fr;
         gap: 20px;
     }
 
-    /* FILA 2: RECTÁNGULO (1.2fr) - CUADRADO (0.8fr) [ASIMETRÍA CRUZADA] */
     .bento-row-bottom {
         display: grid;
         grid-template-columns: 1.1fr 0.9fr;
         gap: 20px;
     }
 
-    /* BARRA LATERAL DERECHA DE TRACKERS */
     .panel-trackers-right {
         justify-content: flex-start !important;
         height: auto;
     }
 
-    /* SCROLL VERTICAL PARA LOS TRACKERS AJUSTADO AL ALTO TOTAL */
     .list-box-scroll-full {
         margin: 10px 0 0 0;
         list-style: none;
@@ -150,14 +143,12 @@
         word-break: break-all;
     }
 
-    /* FILA DE HEURÍSTICAS EN PROPORCIÓN 30% / 70% */
     .grid-heuristics-proportion {
         display: grid;
         grid-template-columns: 3.5fr 6.5fr;
         gap: 20px;
     }
 
-    /* TARJETAS ESTILO POPUP */
     .card {
         background: #F0F4F5;
         border: 1px solid #dee2e6;
@@ -170,7 +161,6 @@
         min-height: 140px;
     }
     
-    /* CARD SCORE GLOBAL */
     .hero-score-card {
         transition: background-color 0.5s ease;
         justify-content: center;
@@ -206,7 +196,6 @@
         line-height: 1.4;
     }
 
-    /* GRIDS PARA SECCIÓN HEURÍSTICAS */
     .heuristics-column-stack {
         display: flex;
         flex-direction: column;
@@ -239,7 +228,6 @@
     .tracker-item { color: #1F2528; background-color: #ffffff; border: 1px solid #dee2e6; }
     .empty-list { font-style: italic; color: #868e96; list-style: none; padding: 5px 0;}
 
-    /* INVENTARIO DE COOKIES */
     .table-wrapper {
         border: 1px solid #dee2e6;
         border-radius: 12px;
@@ -247,8 +235,8 @@
         margin-top: 15px;
         background: white;
 
-        max-height: 400px;       /* Altura máxima razonable (ajústala a tu gusto, ej: 300px, 450px) */
-        overflow-y: auto;        /* Activa el scroll vertical solo si la tabla supera la altura máxima */
+        max-height: 400px;      
+        overflow-y: auto;        
         overflow-x: hidden;
     }
     table { width: 100%; border-collapse: separate; text-align: left; border-spacing: 0; }
@@ -269,7 +257,6 @@
     td { padding: 12px 16px; font-size: 12px; border-bottom: 1px solid #f1f3f5; }
     .mono-cell { font-family: monospace; font-size: 11px; }
 
-    /* BADGES SEMÁFORO CONTORNO */
     .badge-ui {
         padding: 4px 8px;
         border-radius: 12px;
@@ -281,7 +268,7 @@
         text-align: center;
         min-width: 80px;
         transition: background-color 0.3s;
-        border: 2px solid #4a5f75; /* Borde de 2px sólido con tu rojo personalizado */
+        border: 2px solid #4a5f75; 
         box-sizing: border-box;
         background-color: #ffffff
     }
@@ -294,7 +281,6 @@
     .badge-session { background-color: #e8f4fd; color: #0c4128; border: 1px solid #bbeeeb; }
     .badge-persistent { background-color: #fff3cd; color: #664d03; }
 
-    /* RESPONSIVE */
     @media (max-width: 992px) { 
         .layout-main-bento { grid-template-columns: 1fr; }
         .bento-row-top, .bento-row-bottom { grid-template-columns: 1fr; }
@@ -345,7 +331,7 @@
         box-shadow: 0 4px 6px rgba(0,0,0,0.02);
         display: flex;
         justify-content: space-between;
-        align-items: end; /* Alineación centrada para un look más simétrico */
+        align-items: end; 
         transition: background-color 0.3s ease;
     }
 
@@ -369,7 +355,7 @@
 
     .hero-subtitle {
         font-size: 10px;
-        color: #4a5f75; /* Blanco sutil adaptable */
+        color: #4a5f75; 
         text-transform: uppercase;
         letter-spacing: 0.8px;
         margin-bottom: 4px;
@@ -381,8 +367,6 @@
         align-items: center;
         justify-content: flex-end;
     }
-
-
 
     </style>
 </head>
