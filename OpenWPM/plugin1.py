@@ -24,23 +24,37 @@ data_directory_path = Path(os.path.abspath("./"))
 CLEANUP_INTERVAL_SECONDS = 600
 
 def delete_expired_records():
+
     if not os.path.exists(db_path):
-        print("Database file not found. Skipping cleanup.")
+        print("[🧹] Backend Daemon: Archivo de base de datos no encontrado. Saltando limpieza...")
         return
+        
+    print("[🧹] Backend Daemon: Buscando telemetría obsoleta para purgar...")
     
-    segundos_ttl = 1800
+    segundos_ttl = 60
     deadline_timestamp = time.time() - segundos_ttl
+
+    tables = (
+            "http_requests", "http_responses", "http_redirects", "javascript",
+            "javascript_cookies", "navigations", "callstacks", "dns_responses",
+            "incomplete_visits", "crawl_history", "site_visits",
+        )
+    
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     
     try:
-        cursor.execute("PRAGMA table_info(crawl_history);")
-        if len(cursor.fetchall()) > 0:
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        existing_tables = {row[0] for row in cursor.fetchall()}
+
+        if "crawl_history" in existing_tables:
             
             cursor.execute("""
-                SELECT visit_id 
+                SELECT DISTINCT visit_id 
                 FROM crawl_history 
                 WHERE CAST(json_extract(arguments, '$.start_time') AS REAL) < ?
+                  AND json_valid(arguments) 
+                  AND visit_id IS NOT NULL
             """, (deadline_timestamp,))
             
             expired_visits = [row[0] for row in cursor.fetchall()]
@@ -48,21 +62,29 @@ def delete_expired_records():
             if expired_visits:
                 placeholders = ",".join("?" for _ in expired_visits)
                 
-                cursor.execute(f"DELETE FROM http_requests WHERE visit_id IN ({placeholders})", expired_visits)
-                cursor.execute(f"DELETE FROM javascript WHERE visit_id IN ({placeholders})", expired_visits)
-                cursor.execute(f"DELETE FROM javascript_cookies WHERE visit_id IN ({placeholders})", expired_visits)
-                cursor.execute(f"DELETE FROM crawl_history WHERE visit_id IN ({placeholders})", expired_visits)
-                
+                for table in tables:
+                    if table in existing_tables:
+                        cursor.execute(f"PRAGMA table_info({table})")
+                        columns = {row[1] for row in cursor.fetchall()}
+                        
+                        if "visit_id" in columns:
+                            cursor.execute(
+                                f"DELETE FROM {table} WHERE visit_id IN ({placeholders})", 
+                                expired_visits
+                            )
                 conn.commit()
-                print(f"Successfully deleted {len(expired_visits)} expired visits from the database.")
+
+                print(f"[🗑️] Purga exitosa. Eliminados registros de {len(expired_visits)} visitas obsoletas de la DB.")
             else:
-                print("Expired visits not found to delete.")
+                print("[🧹] No se encontraron visitas obsoletas que superen el tiempo límite.")
         else:
+            print("[!] Alerta: 'crawl_history' no encontrada. Ejecutando limpieza estructural genérica...")
             cursor.execute("DELETE FROM http_requests WHERE visit_id NOT IN (SELECT DISTINCT visit_id FROM http_responses)")
             conn.commit()
             
     except Exception as e:
-        print(f"Error while deleting expired records: {e}")
+        conn.rollback()
+        print(f"[!] Error crítico durante la limpieza de la DB: {e}")
     finally:
         conn.close()
 

@@ -238,7 +238,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     btnDashboard.addEventListener('click', () => {
         try {
-            chrome.tabs.create({ url: `dashboard.html?url=${encodeURIComponent(urlObj.hostname)}` });
+            chrome.tabs.create({ url: `dashboard.html?url=${encodeURIComponent(tab.url)}` });
         } catch (e) {
             console.error("Error al abrir el dashboard:", e);
         }
